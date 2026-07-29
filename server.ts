@@ -1,7 +1,6 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
-import { createServer as createViteServer } from "vite";
 import { processWarriorPlusWebhook } from "./server/webhookService";
 import { checkUserCredits, consumeUserCreditAtomic } from "./server/creditService";
 import { adminDb } from "./server/firebaseAdmin";
@@ -387,13 +386,14 @@ async function startServer() {
   // Ensure user account exists for aj.fahim@yahoo.com
   ensureUserAccountExists('aj.fahim@yahoo.com', 'User123!@#', 'AJ Fahim', 100).catch(err => console.warn("Error running ensureUserAccountExists:", err));
 
-  if (process.env.NODE_ENV !== "production") {
+  if (process.env.NODE_ENV !== "production" && !process.env.VERCEL) {
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
-  } else {
+  } else if (!process.env.VERCEL) {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
     app.get("*", (req, res) => {
