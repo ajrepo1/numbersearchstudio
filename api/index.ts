@@ -1,27 +1,74 @@
-import app from '../server';
+import { sendSuccess, sendError } from '../utils/responses';
+import { handleAuthAction } from '../controllers/authController';
+import { handleProjectAction } from '../controllers/projectController';
+import { handleCreditAction } from '../controllers/creditController';
+import { handleGenerationAction } from '../controllers/generationController';
+import { handleDashboardAction } from '../controllers/dashboardController';
 
-export default function handler(req: any, res: any) {
-  try {
-    const forwardedUri = (req.headers['x-forwarded-uri'] || req.headers['x-original-url']) as string;
-    
-    if (forwardedUri) {
-      req.url = forwardedUri;
-    } else {
-      let currentUrl = req.url || '';
-      
-      if (currentUrl === '/api' || currentUrl === '/api/' || currentUrl === '/' || currentUrl === '' || currentUrl.startsWith('/api?')) {
-        if (req.query && req.query.path) {
-          const pathParam = Array.isArray(req.query.path) ? req.query.path.join('/') : req.query.path;
-          req.url = '/api/' + pathParam.replace(/^\//, '');
-        }
-      } else if (!currentUrl.startsWith('/api')) {
-        req.url = '/api' + (currentUrl.startsWith('/') ? currentUrl : '/' + currentUrl);
-      }
+function parseBody(req: any) {
+  if (!req.body) return {};
+  if (typeof req.body === 'string') {
+    try {
+      return JSON.parse(req.body);
+    } catch (e) {
+      return {};
     }
-  } catch (err) {
-    console.warn('Error rewriting req.url in /api/index.ts:', err);
   }
-
-  return app(req, res);
+  return req.body;
 }
 
+function resolveAction(req: any, body: any): string {
+  if (req.query && req.query.action) return String(req.query.action).toLowerCase();
+  if (body && body.action) return String(body.action).toLowerCase();
+
+  // Route fallback based on pathname if hit directly or rewritten
+  const rawUrl = req.url || '';
+  const pathname = rawUrl.split('?')[0];
+  const parts = pathname.split('/').filter(Boolean);
+
+  if (parts.length >= 2) {
+    const lastPart = parts[parts.length - 1].toLowerCase();
+    if (lastPart !== 'index' && lastPart !== 'api') {
+      return lastPart;
+    }
+  }
+  return 'dashboard';
+}
+
+export default async function handler(req: any, res: any) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  try {
+    const body = parseBody(req);
+    const action = resolveAction(req, body);
+
+    let resultData: any;
+
+    // Dispatch to corresponding controller
+    if (['login', 'logout', 'register', 'forgot-password', 'reset-password', 'change-password', 'profile'].includes(action)) {
+      resultData = await handleAuthAction(action, req, body);
+    } else if (['projects', 'download'].includes(action)) {
+      resultData = await handleProjectAction(action, req, body);
+    } else if (['credits', 'check', 'check-credits', 'consume', 'consume-credits'].includes(action)) {
+      resultData = await handleCreditAction(action, req, body);
+    } else if (['generate'].includes(action)) {
+      resultData = await handleGenerationAction(action, req, body);
+    } else if (['dashboard', 'health'].includes(action)) {
+      resultData = await handleDashboardAction(action, req, body);
+    } else {
+      // Default to health or dashboard if unknown
+      resultData = await handleDashboardAction('health', req, body);
+    }
+
+    return sendSuccess(res, resultData);
+  } catch (err: any) {
+    console.error('Error in /api/index handler:', err);
+    return sendError(res, err.message || 'Internal server error', 400);
+  }
+}

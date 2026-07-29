@@ -2,6 +2,22 @@
   "version": 2,
   "rewrites": [
     {
+      "source": "/api/webhooks/(.*)",
+      "destination": "/api/webhooks"
+    },
+    {
+      "source": "/api/ipn/(.*)",
+      "destination": "/api/webhooks"
+    },
+    {
+      "source": "/api/admin/(.*)",
+      "destination": "/api/admin"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
