@@ -1,0 +1,6 @@
+{
+  "name": "Number Search Studio",
+  "description": "Amazon KDP Print-Ready Number Search Puzzle Book Generator",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,50 @@
+{
+  "entities": {
+    "users": {
+      "title": "Users",
+      "description": "User profiles, WarriorPlus transactions, and credit management",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "creditsRemaining": { "type": "number" },
+        "creditsUsed": { "type": "number" },
+        "purchaseDate": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "status": { "type": "string" },
+        "role": { "type": "string" },
+        "plan": { "type": "string" }
+      },
+      "required": ["email", "name", "creditsRemaining", "creditsUsed", "status"]
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "User KDP puzzle book project configurations and PDFs",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "title": { "type": "string" },
+        "settings": { "type": "object" },
+        "pdfUrl": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["ownerUid", "title"]
+    },
+    "webhooks": {
+      "title": "WarriorPlus Webhooks",
+      "description": "Log of received IPN webhooks from WarriorPlus",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "txnId": { "type": "string" },
+        "buyerEmail": { "type": "string" },
+        "itemTitle": { "type": "string" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["buyerEmail"]
+    }
+  }
+}

@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // User documents
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+    
+    // Project documents
+    match /projects/{projectId} {
+      allow read, write: if true;
+    }
+
+    // System logs & events
+    match /system_events/{eventId} {
+      allow read, write: if true;
+    }
+
+    match /activity_logs/{logId} {
+      allow read, write: if true;
+    }
+
+    // Webhooks
+    match /webhooks/{webhookId} {
+      allow read, write: if true;
+    }
+
+    // Catch-all fallback
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
+
