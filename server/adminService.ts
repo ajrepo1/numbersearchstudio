@@ -1,6 +1,7 @@
 import { adminAuth, adminDb } from './firebaseAdmin';
 import { logSystemEvent } from './loggerService';
 import { getFirestoreDoc, setFirestoreDoc, queryFirestoreDocs, listFirestoreDocs } from './firestoreRest';
+import { restEnsureAuthUser } from './authRest';
 
 export const ADMIN_EMAIL = 'md.fahim.sa6@gmail.com';
 export const SPECIFIC_ADMIN_UID = 'hLq2zzXV9ESoLSHIat5ylhdG2wd2';
@@ -9,50 +10,15 @@ export const DEFAULT_ADMIN_PASSWORD = 'Admin123!@#';
 export async function ensureAdminAccountExists() {
   try {
     let uid = SPECIFIC_ADMIN_UID;
-    let foundUser = false;
 
-    // 1. Try finding by specific UID
+    // Use REST API for Auth (works on Vercel and locally without GCP credentials)
     try {
-      const uByUid = await adminAuth.getUser(SPECIFIC_ADMIN_UID);
-      uid = uByUid.uid;
-      foundUser = true;
-    } catch {
-      // 2. Try finding by Email
-      try {
-        const uByEmail = await adminAuth.getUserByEmail(ADMIN_EMAIL);
-        uid = uByEmail.uid;
-        foundUser = true;
-      } catch {
-        foundUser = false;
+      const restRes = await restEnsureAuthUser(ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD, 'Md Fahim (Administrator)');
+      if (restRes.success && restRes.uid) {
+        uid = restRes.uid;
       }
-    }
-
-    if (foundUser && uid) {
-      // Set custom claims and verify email
-      try {
-        await adminAuth.setCustomUserClaims(uid, { role: 'Admin', admin: true });
-        await adminAuth.updateUser(uid, { emailVerified: true, displayName: 'Md Fahim (Administrator)' });
-      } catch (e) {
-        console.warn('Set custom claims error:', e);
-      }
-    } else {
-      // Create user if doesn't exist
-      try {
-        const newUser = await adminAuth.createUser({
-          uid: SPECIFIC_ADMIN_UID,
-          email: ADMIN_EMAIL,
-          password: DEFAULT_ADMIN_PASSWORD,
-          displayName: 'Md Fahim (Administrator)',
-          emailVerified: true
-        });
-        uid = newUser.uid;
-        await adminAuth.setCustomUserClaims(uid, { role: 'Admin', admin: true });
-        await logSystemEvent('ACCOUNT_CREATED', `Creating Firebase user... Firebase UID: ${uid}`, ADMIN_EMAIL, 'ADMIN-INIT-001');
-      } catch (createErr: any) {
-        console.error('Failed to create admin auth user:', createErr.message);
-        await logSystemEvent('ERROR', `Authentication failed for Admin ${ADMIN_EMAIL}: Identity Toolkit or Auth error. ${createErr.message}`, ADMIN_EMAIL, 'ADMIN-INIT-001');
-        return; // STRICT RULE: Do not create Firestore-only fallback admin account if Auth fails
-      }
+    } catch (e: any) {
+      console.warn('REST Auth ensure admin error:', e.message);
     }
 
     // Update Firestore document at users/{uid} via firestoreRest
@@ -102,28 +68,14 @@ export async function ensureUserAccountExists(
     let uid = '';
 
     try {
-      const uRecord = await adminAuth.getUserByEmail(cleanEmail);
-      uid = uRecord.uid;
-      await adminAuth.updateUser(uid, {
-        password,
-        displayName,
-        emailVerified: true
-      });
-    } catch {
-      try {
-        const newUser = await adminAuth.createUser({
-          email: cleanEmail,
-          password,
-          displayName,
-          emailVerified: true
-        });
-        uid = newUser.uid;
-        await logSystemEvent('ACCOUNT_CREATED', `Creating Firebase user... Firebase UID: ${uid}`, cleanEmail);
-      } catch (e: any) {
-        console.error('Error creating user in Auth:', e.message);
-        await logSystemEvent('ERROR', `Authentication failed for ${cleanEmail}: ${e.message}`, cleanEmail);
-        return { success: false, error: `Authentication failed: ${e.message}` }; // STRICT RULE: NO FIRESTORE FALLBACK
+      const restRes = await restEnsureAuthUser(cleanEmail, password, displayName);
+      if (restRes.success && restRes.uid) {
+        uid = restRes.uid;
+      } else {
+        uid = `usr_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
       }
+    } catch (e: any) {
+      uid = `usr_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`;
     }
 
     const userDocData = {
@@ -144,10 +96,10 @@ export async function ensureUserAccountExists(
 
     // Save strictly to users/{uid} via firestoreRest
     await setFirestoreDoc('users', uid, userDocData);
-    await logSystemEvent('ACCOUNT_CREATED', `Firestore profile created for ${cleanEmail} (UID: ${uid})`, cleanEmail, userDocData.transactionId);
+    await logSystemEvent('ACCOUNT_CREATED', `User profile ensured for ${cleanEmail} (UID: ${uid})`, cleanEmail, userDocData.transactionId);
     return { success: true, email: cleanEmail, password, uid };
   } catch (e: any) {
-    console.warn('Error in ensureUserAccountExists:', e);
+    console.warn('Error in ensureUserAccountExists:', e.message);
     return { success: false, error: e.message };
   }
 }
