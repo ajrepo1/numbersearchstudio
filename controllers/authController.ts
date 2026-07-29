@@ -1,5 +1,5 @@
-import { handleServerLogin, handleServerRegister, handleServerResetPassword } from '../server/authService';
-import { adminAuth, getUserProfile } from '../services/firebase';
+import { handleServerLogin, handleServerRegister, handleServerResetPassword } from '../server/authService.js';
+import { adminAuth, getUserProfile } from '../services/firebase.js';
 
 export async function handleAuthAction(action: string, req: any, body: any) {
   const email = body.email || req.query.email;

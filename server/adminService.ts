@@ -1,7 +1,7 @@
-import { adminAuth, adminDb } from './firebaseAdmin';
-import { logSystemEvent } from './loggerService';
-import { getFirestoreDoc, setFirestoreDoc, queryFirestoreDocs, listFirestoreDocs } from './firestoreRest';
-import { restEnsureAuthUser } from './authRest';
+import { adminAuth, adminDb } from './firebaseAdmin.js';
+import { logSystemEvent } from './loggerService.js';
+import { getFirestoreDoc, setFirestoreDoc, queryFirestoreDocs, listFirestoreDocs } from './firestoreRest.js';
+import { restEnsureAuthUser } from './authRest.js';
 
 export const ADMIN_EMAIL = 'md.fahim.sa6@gmail.com';
 export const SPECIFIC_ADMIN_UID = 'hLq2zzXV9ESoLSHIat5ylhdG2wd2';

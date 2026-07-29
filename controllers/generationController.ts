@@ -1,5 +1,5 @@
-import { checkUserCredits, consumeUserCreditAtomic } from '../services/credits';
-import { adminDb } from '../services/firebase';
+import { checkUserCredits, consumeUserCreditAtomic } from '../services/credits.js';
+import { adminDb } from '../services/firebase.js';
 
 export async function handleGenerationAction(action: string, req: any, body: any) {
   const uid = body.uid || req.query.uid;

@@ -1,5 +1,5 @@
-import { sendSuccess, sendError } from '../utils/responses';
-import { handleAdminAction } from '../controllers/adminController';
+import { sendSuccess, sendError } from '../utils/responses.js';
+import { handleAdminAction } from '../controllers/adminController.js';
 
 function parseBody(req: any) {
   if (!req.body) return {};

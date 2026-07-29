@@ -1,4 +1,4 @@
-import { handleWebhookAction } from '../controllers/webhookController';
+import { handleWebhookAction } from '../controllers/webhookController.js';
 
 function parseBody(req: any) {
   if (!req.body) return {};

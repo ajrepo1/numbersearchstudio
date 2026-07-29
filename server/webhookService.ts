@@ -1,7 +1,7 @@
-import { sendWelcomeEmail } from './emailService';
-import { logSystemEvent } from './loggerService';
-import { getFirestoreDoc, setFirestoreDoc, queryFirestoreDocs } from './firestoreRest';
-import { restEnsureAuthUser, restSignUp } from './authRest';
+import { sendWelcomeEmail } from './emailService.js';
+import { logSystemEvent } from './loggerService.js';
+import { getFirestoreDoc, setFirestoreDoc, queryFirestoreDocs } from './firestoreRest.js';
+import { restEnsureAuthUser, restSignUp } from './authRest.js';
 
 // Generates a 16-character secure random password with upper, lower, numbers, symbols
 export function generateSecurePassword(): string {

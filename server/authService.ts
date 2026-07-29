@@ -1,6 +1,6 @@
-import { logSystemEvent } from './loggerService';
-import { getFirestoreDoc, setFirestoreDoc, queryFirestoreDocs } from './firestoreRest';
-import { restSignIn, restSignUp, restEnsureAuthUser, restSendPasswordReset } from './authRest';
+import { logSystemEvent } from './loggerService.js';
+import { getFirestoreDoc, setFirestoreDoc, queryFirestoreDocs } from './firestoreRest.js';
+import { restSignIn, restSignUp, restEnsureAuthUser, restSendPasswordReset } from './authRest.js';
 
 export const ADMIN_EMAIL = 'md.fahim.sa6@gmail.com';
 

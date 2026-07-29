@@ -1,5 +1,5 @@
-import { processWarriorPlusWebhook } from '../services/warriorplus';
-import { logError, logInfo } from '../utils/logger';
+import { processWarriorPlusWebhook } from '../services/warriorplus.js';
+import { logError, logInfo } from '../utils/logger.js';
 
 function getAppUrl(req: any): string {
   if (process.env.APP_URL) return process.env.APP_URL;

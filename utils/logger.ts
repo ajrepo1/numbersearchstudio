@@ -1,4 +1,4 @@
-import { logSystemEvent } from '../server/loggerService';
+import { logSystemEvent } from '../server/loggerService.js';
 
 export async function logError(event: string, message: string, details?: any) {
   console.error(`[${event}] ${message}`, details || '');

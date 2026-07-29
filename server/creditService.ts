@@ -1,6 +1,6 @@
-import { adminDb } from './firebaseAdmin';
-import { logSystemEvent } from './loggerService';
-import { getFirestoreDoc, setFirestoreDoc } from './firestoreRest';
+import { adminDb } from './firebaseAdmin.js';
+import { logSystemEvent } from './loggerService.js';
+import { getFirestoreDoc, setFirestoreDoc } from './firestoreRest.js';
 
 export interface CreditCheckResult {
   allowed: boolean;

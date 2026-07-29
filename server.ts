@@ -1,12 +1,12 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
-import { processWarriorPlusWebhook } from "./server/webhookService";
-import { checkUserCredits, consumeUserCreditAtomic } from "./server/creditService";
-import { adminDb } from "./server/firebaseAdmin";
-import { logSystemEvent } from "./server/loggerService";
-import { ensureAdminAccountExists, ensureUserAccountExists, setAdminPassword, createAdminCustomToken, getUserSyncDiagnostics, repairUserSync, createNewUserByAdmin } from "./server/adminService";
-import { handleServerLogin, handleServerRegister, handleServerResetPassword } from "./server/authService";
+import { processWarriorPlusWebhook } from "./server/webhookService.js";
+import { checkUserCredits, consumeUserCreditAtomic } from "./server/creditService.js";
+import { adminDb } from "./server/firebaseAdmin.js";
+import { logSystemEvent } from "./server/loggerService.js";
+import { ensureAdminAccountExists, ensureUserAccountExists, setAdminPassword, createAdminCustomToken, getUserSyncDiagnostics, repairUserSync, createNewUserByAdmin } from "./server/adminService.js";
+import { handleServerLogin, handleServerRegister, handleServerResetPassword } from "./server/authService.js";
 
 const app = express();
 const PORT = 3000;

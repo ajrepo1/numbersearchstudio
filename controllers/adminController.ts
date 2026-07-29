@@ -1,13 +1,13 @@
-import { adminDb } from '../services/firebase';
+import { adminDb } from '../services/firebase.js';
 import {
   setAdminPassword,
   getUserSyncDiagnostics,
   repairUserSync,
   createNewUserByAdmin,
   createAdminCustomToken
-} from '../server/adminService';
-import { processWarriorPlusWebhook } from '../services/warriorplus';
-import { logSystemEvent } from '../server/loggerService';
+} from '../server/adminService.js';
+import { processWarriorPlusWebhook } from '../services/warriorplus.js';
+import { logSystemEvent } from '../server/loggerService.js';
 
 function getAppUrl(req: any): string {
   if (process.env.APP_URL) return process.env.APP_URL;

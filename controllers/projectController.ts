@@ -1,4 +1,4 @@
-import { adminDb } from '../services/firebase';
+import { adminDb } from '../services/firebase.js';
 
 export async function handleProjectAction(action: string, req: any, body: any) {
   const uid = body.uid || req.query.uid;

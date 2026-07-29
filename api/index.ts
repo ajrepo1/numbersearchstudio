@@ -1,9 +1,9 @@
-import { sendSuccess, sendError } from '../utils/responses';
-import { handleAuthAction } from '../controllers/authController';
-import { handleProjectAction } from '../controllers/projectController';
-import { handleCreditAction } from '../controllers/creditController';
-import { handleGenerationAction } from '../controllers/generationController';
-import { handleDashboardAction } from '../controllers/dashboardController';
+import { sendSuccess, sendError } from '../utils/responses.js';
+import { handleAuthAction } from '../controllers/authController.js';
+import { handleProjectAction } from '../controllers/projectController.js';
+import { handleCreditAction } from '../controllers/creditController.js';
+import { handleGenerationAction } from '../controllers/generationController.js';
+import { handleDashboardAction } from '../controllers/dashboardController.js';
 
 function parseBody(req: any) {
   if (!req.body) return {};

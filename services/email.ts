@@ -1,3 +1,3 @@
-import { sendAccountCreationEmail } from '../server/resendService';
+import { sendWelcomeEmail } from '../server/emailService.js';
 
-export { sendAccountCreationEmail };
+export { sendWelcomeEmail };

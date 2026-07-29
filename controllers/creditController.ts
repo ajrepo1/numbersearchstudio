@@ -1,4 +1,4 @@
-import { checkUserCredits, consumeUserCreditAtomic } from '../services/credits';
+import { checkUserCredits, consumeUserCreditAtomic } from '../services/credits.js';
 
 export async function handleCreditAction(action: string, req: any, body: any) {
   const uid = body.uid || req.query.uid;

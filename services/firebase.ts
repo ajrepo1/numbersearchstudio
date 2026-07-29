@@ -1,4 +1,4 @@
-import { adminDb, adminAuth } from '../server/firebaseAdmin';
+import { adminDb, adminAuth } from '../server/firebaseAdmin.js';
 
 export { adminDb, adminAuth };
 

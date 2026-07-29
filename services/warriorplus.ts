@@ -1,3 +1,3 @@
-import { processWarriorPlusWebhook } from '../server/webhookService';
+import { processWarriorPlusWebhook } from '../server/webhookService.js';
 
 export { processWarriorPlusWebhook };

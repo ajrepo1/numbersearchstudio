@@ -1,5 +1,5 @@
-import { adminDb } from './firebaseAdmin';
-import { addFirestoreDoc } from './firestoreRest';
+import { adminDb } from './firebaseAdmin.js';
+import { addFirestoreDoc } from './firestoreRest.js';
 
 export interface SystemLogEntry {
   event: 'WEBHOOK_RECEIVED' | 'VERIFICATION_PASSED' | 'VERIFICATION_FAILED' | 'ACCOUNT_CREATED' | 'EMAIL_SENT' | 'CREDIT_DEDUCTED' | 'REFUND' | 'CHARGEBACK' | 'ERROR' | 'PASSWORD_RESET' | 'AUTH_FAILED' | 'USER_LOGIN';
