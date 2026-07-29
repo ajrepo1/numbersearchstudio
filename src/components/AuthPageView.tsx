@@ -61,7 +61,17 @@ export const AuthPageView: React.FC<AuthPageViewProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
       });
-      const serverData = await serverRes.json();
+      
+      const contentType = serverRes.headers.get('content-type') || '';
+      let serverData: any = {};
+      if (contentType.includes('application/json')) {
+        serverData = await serverRes.json();
+      } else {
+        const textResp = await serverRes.text();
+        console.error('Non-JSON login response:', textResp);
+        setErrorMsg('Server error: The authentication endpoint returned an unexpected response format. Please ensure Vercel backend routing is deployed.');
+        return;
+      }
 
       if (!serverData.success) {
         setErrorMsg(serverData.error || 'Invalid email or password. Please try again.');
@@ -120,7 +130,14 @@ export const AuthPageView: React.FC<AuthPageViewProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
       });
-      const data = await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      let data: any = {};
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        setErrorMsg('Server error: Unrecognized response format.');
+        return;
+      }
 
       if (data.success) {
         setSuccessMsg(data.message || 'Password reset request processed! Please check your email inbox.');

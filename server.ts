@@ -406,4 +406,13 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env.VERCEL) {
+  startServer();
+} else {
+  // In Vercel serverless functions, run initializers once
+  ensureAdminAccountExists().catch(err => console.warn("Error running ensureAdminAccountExists:", err));
+  ensureUserAccountExists('aj.fahim@yahoo.com', 'User123!@#', 'AJ Fahim', 100).catch(err => console.warn("Error running ensureUserAccountExists:", err));
+}
+
+export default app;
+
