@@ -29,17 +29,23 @@ const DEFAULT_CONFIG: FirebaseAppletConfig = {
 
 function loadConfig(): FirebaseAppletConfig {
   try {
-    const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-    if (fs.existsSync(configPath)) {
-      const raw = fs.readFileSync(configPath, 'utf8');
-      const parsed = JSON.parse(raw);
-      return {
-        ...DEFAULT_CONFIG,
-        ...parsed,
-        projectId: process.env.FIREBASE_PROJECT_ID || parsed.projectId || DEFAULT_CONFIG.projectId,
-        apiKey: process.env.FIREBASE_API_KEY || parsed.apiKey || DEFAULT_CONFIG.apiKey,
-        firestoreDatabaseId: process.env.FIREBASE_DATABASE_ID || parsed.firestoreDatabaseId || DEFAULT_CONFIG.firestoreDatabaseId
-      };
+    const possiblePaths = [
+      path.resolve(process.cwd(), 'firebase-applet-config.json'),
+      path.resolve(__dirname, '../firebase-applet-config.json'),
+      path.resolve(__dirname, '../../firebase-applet-config.json')
+    ];
+    for (const configPath of possiblePaths) {
+      if (fs.existsSync(configPath)) {
+        const raw = fs.readFileSync(configPath, 'utf8');
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_CONFIG,
+          ...parsed,
+          projectId: process.env.FIREBASE_PROJECT_ID || parsed.projectId || DEFAULT_CONFIG.projectId,
+          apiKey: process.env.FIREBASE_API_KEY || parsed.apiKey || DEFAULT_CONFIG.apiKey,
+          firestoreDatabaseId: process.env.FIREBASE_DATABASE_ID || parsed.firestoreDatabaseId || DEFAULT_CONFIG.firestoreDatabaseId
+        };
+      }
     }
   } catch (err) {
     console.warn('Failed to read firebase-applet-config.json, using default config:', err);

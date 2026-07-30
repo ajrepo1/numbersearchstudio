@@ -1,4 +1,4 @@
-import firebaseConfig from './firebaseConfig';
+import firebaseConfig from './firebaseConfig.js';
 
 const API_KEY = firebaseConfig.apiKey;
 const BASE_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:';

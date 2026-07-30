@@ -1,7 +1,7 @@
 import { initializeApp, getApps, cert, App } from 'firebase-admin/app';
 import { getAuth, Auth } from 'firebase-admin/auth';
 import { getFirestore, Firestore } from 'firebase-admin/firestore';
-import firebaseConfig from './firebaseConfig';
+import firebaseConfig from './firebaseConfig.js';
 
 let adminAppInstance: App | null = null;
 let adminAuthInstance: Auth | null = null;
