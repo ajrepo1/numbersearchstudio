@@ -88,14 +88,17 @@ export default function App() {
 
         // Sync profile with server auth service
         try {
-          const res = await fetch('/api/auth/login', {
+          const res = await fetch('/api/index?action=login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: fbUser.email })
           });
-          const serverData = await res.json();
-          if (serverData.success && serverData.user) {
-            profile = serverData.user;
+          const contentType = res.headers.get('content-type') || '';
+          if (contentType.includes('application/json')) {
+            const serverData = await res.json();
+            if (serverData.success && serverData.user) {
+              profile = serverData.user;
+            }
           }
         } catch (e) {
           console.warn('Server user profile sync warning:', e);

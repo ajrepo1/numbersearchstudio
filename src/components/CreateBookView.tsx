@@ -236,7 +236,7 @@ export const CreateBookView: React.FC<CreateBookViewProps> = ({
 
     try {
       // 1. Credit Pre-check
-      const checkRes = await fetch('/api/generate-check', {
+      const checkRes = await fetch('/api/index?action=check-credits', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -246,8 +246,12 @@ export const CreateBookView: React.FC<CreateBookViewProps> = ({
       });
 
       if (!checkRes.ok) {
-        const errData = await checkRes.json().catch(() => ({}));
-        alert(errData.message || "You have used all 100 Book Credits included with your purchase.");
+        const contentType = checkRes.headers.get('content-type') || '';
+        let errData: any = {};
+        if (contentType.includes('application/json')) {
+          errData = await checkRes.json().catch(() => ({}));
+        }
+        alert(errData.message || errData.error || "You have used all 100 Book Credits included with your purchase.");
         setIsGeneratingPdf(false);
         return;
       }
@@ -277,7 +281,7 @@ export const CreateBookView: React.FC<CreateBookViewProps> = ({
 
       // 4. Consume Credit
       setProgressStatus({ current: puzzleCount + 4, total: puzzleCount + 5, text: 'Preparing Download...' });
-      const consumeRes = await fetch('/api/generate-consume', {
+      const consumeRes = await fetch('/api/index?action=consume-credits', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

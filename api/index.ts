@@ -1,9 +1,4 @@
 import { sendSuccess, sendError } from '../utils/responses.js';
-import { handleAuthAction } from '../controllers/authController.js';
-import { handleProjectAction } from '../controllers/projectController.js';
-import { handleCreditAction } from '../controllers/creditController.js';
-import { handleGenerationAction } from '../controllers/generationController.js';
-import { handleDashboardAction } from '../controllers/dashboardController.js';
 
 function parseBody(req: any) {
   if (!req.body) return {};
@@ -21,7 +16,6 @@ function resolveAction(req: any, body: any): string {
   if (req.query && req.query.action) return String(req.query.action).toLowerCase();
   if (body && body.action) return String(body.action).toLowerCase();
 
-  // Route fallback based on pathname if hit directly or rewritten
   const rawUrl = req.url || '';
   const pathname = rawUrl.split('?')[0];
   const parts = pathname.split('/').filter(Boolean);
@@ -32,7 +26,7 @@ function resolveAction(req: any, body: any): string {
       return lastPart;
     }
   }
-  return 'dashboard';
+  return 'health';
 }
 
 export default async function handler(req: any, res: any) {
@@ -48,21 +42,54 @@ export default async function handler(req: any, res: any) {
     const body = parseBody(req);
     const action = resolveAction(req, body);
 
+    // Health check action executes instantly with zero external dependencies or imports
+    if (action === 'health') {
+      res.setHeader('Content-Type', 'application/json');
+      const isFirebaseConfigured = Boolean(process.env.FIREBASE_PROJECT_ID || process.env.GCP_PROJECT) &&
+                                   Boolean(process.env.FIREBASE_CLIENT_EMAIL) &&
+                                   Boolean(process.env.FIREBASE_PRIVATE_KEY);
+      return res.status(200).json({
+        success: true,
+        status: 'healthy',
+        api: true,
+        version: '2.0.0-serverless',
+        timestamp: new Date().toISOString(),
+        firebaseAdminConfigured: isFirebaseConfigured,
+        env: {
+          firebaseProjectIdConfigured: Boolean(process.env.FIREBASE_PROJECT_ID || process.env.GCP_PROJECT),
+          firebaseClientEmailConfigured: Boolean(process.env.FIREBASE_CLIENT_EMAIL),
+          firebasePrivateKeyConfigured: Boolean(process.env.FIREBASE_PRIVATE_KEY)
+        }
+      });
+    }
+
+    // Lazy load corresponding controllers dynamically on request
     let resultData: any;
 
-    // Dispatch to corresponding controller
     if (['login', 'logout', 'register', 'forgot-password', 'reset-password', 'change-password', 'profile'].includes(action)) {
+      const { handleAuthAction } = await import('../controllers/authController.js');
       resultData = await handleAuthAction(action, req, body);
+      if (resultData && resultData.success === false) {
+        const statusCode = action === 'login' ? 401 : 400;
+        return res.status(statusCode).json({
+          success: false,
+          message: resultData.error || resultData.message || 'Authentication failed'
+        });
+      }
     } else if (['projects', 'download'].includes(action)) {
+      const { handleProjectAction } = await import('../controllers/projectController.js');
       resultData = await handleProjectAction(action, req, body);
     } else if (['credits', 'check', 'check-credits', 'consume', 'consume-credits'].includes(action)) {
+      const { handleCreditAction } = await import('../controllers/creditController.js');
       resultData = await handleCreditAction(action, req, body);
     } else if (['generate'].includes(action)) {
+      const { handleGenerationAction } = await import('../controllers/generationController.js');
       resultData = await handleGenerationAction(action, req, body);
-    } else if (['dashboard', 'health'].includes(action)) {
+    } else if (['dashboard'].includes(action)) {
+      const { handleDashboardAction } = await import('../controllers/dashboardController.js');
       resultData = await handleDashboardAction(action, req, body);
     } else {
-      // Default to health or dashboard if unknown
+      const { handleDashboardAction } = await import('../controllers/dashboardController.js');
       resultData = await handleDashboardAction('health', req, body);
     }
 

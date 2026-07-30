@@ -149,6 +149,7 @@ export interface BookBuildResult {
 
 export interface UserProfile {
   id: string; // uid
+  uid?: string;
   email: string;
   name: string;
   creditsRemaining: number;

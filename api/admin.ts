@@ -1,5 +1,4 @@
 import { sendSuccess, sendError } from '../utils/responses.js';
-import { handleAdminAction } from '../controllers/adminController.js';
 
 function parseBody(req: any) {
   if (!req.body) return {};
@@ -42,6 +41,8 @@ export default async function handler(req: any, res: any) {
   try {
     const body = parseBody(req);
     const action = resolveAdminAction(req, body);
+
+    const { handleAdminAction } = await import('../controllers/adminController.js');
     const resultData = await handleAdminAction(action, req, body);
 
     return sendSuccess(res, resultData);

@@ -56,7 +56,7 @@ export const AuthPageView: React.FC<AuthPageViewProps> = ({
     setLoading(true);
 
     try {
-      const serverRes = await fetch('/api/auth/login', {
+      const serverRes = await fetch('/api/index?action=login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -125,7 +125,7 @@ export const AuthPageView: React.FC<AuthPageViewProps> = ({
         console.warn('Firebase client password reset error, trying server fallback:', fbErr);
       }
 
-      const res = await fetch('/api/auth/reset-password', {
+      const res = await fetch('/api/index?action=reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })

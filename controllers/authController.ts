@@ -9,9 +9,13 @@ export async function handleAuthAction(action: string, req: any, body: any) {
 
   switch (action) {
     case 'login': {
-      if (!email) throw new Error('Email is required.');
+      if (!email) {
+        return { success: false, error: 'Email is required.' };
+      }
       const result = await handleServerLogin(email, password);
-      if (!result.success) throw new Error(result.error || 'Login failed.');
+      if (!result.success) {
+        return { success: false, error: result.error || 'Invalid email or password.' };
+      }
       return result;
     }
     case 'logout': {

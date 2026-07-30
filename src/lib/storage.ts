@@ -84,11 +84,13 @@ export function saveStoredUser(user: UserProfile): void {
 export async function syncUserCreditsWithServer(): Promise<UserProfile> {
   const user = getStoredUser();
   try {
-    const res = await fetch('/api/user');
-    if (res.ok) {
-      const serverUser = await res.json();
-      user.creditsRemaining = serverUser.creditsRemaining ?? serverUser.book_credits_remaining ?? 100;
-      user.creditsUsed = serverUser.creditsUsed ?? serverUser.book_credits_used ?? 0;
+    const res = await fetch(`/api/index?action=dashboard&uid=${user.uid || user.id || ''}`);
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
+      const respObj = await res.json();
+      const serverData = respObj.data || respObj;
+      user.creditsRemaining = serverData.creditsRemaining ?? serverData.book_credits_remaining ?? 100;
+      user.creditsUsed = serverData.creditsUsed ?? serverData.book_credits_used ?? 0;
       user.book_credits_total = user.creditsRemaining + user.creditsUsed;
       user.book_credits_used = user.creditsUsed;
       user.book_credits_remaining = user.creditsRemaining;

@@ -54,7 +54,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         } catch (fbErr) {
           console.warn('Firebase client reset error:', fbErr);
         }
-        await fetch('/api/auth/reset-password', {
+        await fetch('/api/index?action=reset-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email })
@@ -64,13 +64,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         return;
       }
 
-      const endpoint = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const endpoint = mode === 'register' ? '/api/index?action=register' : '/api/index?action=login';
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password, name })
       });
-      const data = await res.json();
+      const contentType = res.headers.get('content-type') || '';
+      let data: any = {};
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        setErrorMsg('Server error: Unrecognized response format.');
+        setLoading(false);
+        return;
+      }
 
       if (data.success && data.user) {
         if (data.customToken) {

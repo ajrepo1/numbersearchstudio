@@ -1,5 +1,3 @@
-import { handleWebhookAction } from '../controllers/webhookController.js';
-
 function parseBody(req: any) {
   if (!req.body) return {};
   if (typeof req.body === 'string') {
@@ -30,6 +28,7 @@ export default async function handler(req: any, res: any) {
 
   try {
     const body = parseBody(req);
+    const { handleWebhookAction } = await import('../controllers/webhookController.js');
     const result = await handleWebhookAction(req, body);
 
     return res.status(200).json({
