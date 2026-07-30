@@ -22,16 +22,14 @@ export async function handleAuthAction(action: string, req: any, body: any) {
       return { message: 'Logged out successfully.' };
     }
     case 'register': {
-      if (!email) throw new Error('Email is required.');
+      if (!email) return { success: false, error: 'Email is required.' };
       const result = await handleServerRegister(email, password, name);
-      if (!result.success) throw new Error(result.error || 'Registration failed.');
       return result;
     }
     case 'forgot-password':
     case 'reset-password': {
-      if (!email) throw new Error('Email is required.');
+      if (!email) return { success: false, error: 'Email is required.' };
       const result = await handleServerResetPassword(email);
-      if (!result.success) throw new Error(result.error || 'Password reset failed.');
       return result;
     }
     case 'change-password': {

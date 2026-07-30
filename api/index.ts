@@ -73,7 +73,8 @@ export default async function handler(req: any, res: any) {
         const statusCode = action === 'login' ? 401 : 400;
         return res.status(statusCode).json({
           success: false,
-          message: resultData.error || resultData.message || 'Authentication failed'
+          message: resultData.error || resultData.message || 'Authentication failed',
+          error: resultData.error || resultData.message || 'Authentication failed'
         });
       }
     } else if (['projects', 'download'].includes(action)) {

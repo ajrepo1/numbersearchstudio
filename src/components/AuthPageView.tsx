@@ -142,7 +142,7 @@ export const AuthPageView: React.FC<AuthPageViewProps> = ({
       if (data.success) {
         setSuccessMsg(data.message || 'Password reset request processed! Please check your email inbox.');
       } else {
-        setErrorMsg(data.error || 'Failed to send reset email.');
+        setErrorMsg(data.error || data.message || 'Failed to send reset email. Please try again or contact support.');
       }
     } catch (err: any) {
       console.error('Password reset error:', err);

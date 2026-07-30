@@ -49,17 +49,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     try {
       if (mode === 'forgot') {
-        try {
-          await sendPasswordResetEmail(auth, email);
-        } catch (fbErr) {
-          console.warn('Firebase client reset error:', fbErr);
-        }
-        await fetch('/api/index?action=reset-password', {
+        const res = await fetch('/api/index?action=reset-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email })
         });
-        setSuccessMsg('Password reset link sent to your email!');
+        const contentType = res.headers.get('content-type') || '';
+        let data: any = {};
+        if (contentType.includes('application/json')) {
+          data = await res.json();
+        }
+        if (data.success) {
+          setSuccessMsg(data.message || 'Password reset link sent to your email! Please check your inbox.');
+        } else {
+          setErrorMsg(data.error || data.message || 'Failed to send password reset email.');
+        }
         setLoading(false);
         return;
       }

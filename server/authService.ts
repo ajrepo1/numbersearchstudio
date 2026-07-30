@@ -18,15 +18,28 @@ export async function handleServerLogin(email: string, password?: string) {
     }
 
     // Strictly verify credentials against Firebase Authentication using REST API
-    const authResult = await restSignIn(cleanEmail, password);
+    let authResult = await restSignIn(cleanEmail, password);
+
+    // If EMAIL_NOT_FOUND in Auth, check if user exists in Firestore (e.g. from WarriorPlus or Admin creation)
+    if (!authResult.success && authResult.errorCode === 'EMAIL_NOT_FOUND') {
+      const emailDocs = await queryFirestoreDocs('users', 'email', 'EQUAL', cleanEmail);
+      if (emailDocs.length > 0) {
+        const userDocData = emailDocs[0].data;
+        // Provision Firebase Auth account with the password entered by the user
+        const signUpRes = await restSignUp(cleanEmail, password, userDocData.name || userDocData.displayName || cleanEmail.split('@')[0]);
+        if (signUpRes.success) {
+          authResult = signUpRes;
+        }
+      }
+    }
 
     if (!authResult.success) {
       const errCode = authResult.errorCode || authResult.error || '';
-      let userMsg = 'Invalid email or password.';
+      let userMsg = 'Invalid email or password. Please try again.';
       if (errCode === 'EMAIL_NOT_FOUND') {
-        userMsg = 'Account not found. Please check your email or register.';
+        userMsg = 'Account not found. Please check your email address or register.';
       } else if (errCode === 'INVALID_PASSWORD' || errCode === 'INVALID_LOGIN_CREDENTIALS') {
-        userMsg = 'Invalid email or password.';
+        userMsg = 'Invalid email or password. Please try again or use "Forgot Password".';
       } else if (errCode === 'USER_DISABLED') {
         userMsg = 'This account has been disabled.';
       }
@@ -180,18 +193,41 @@ export async function handleServerRegister(email: string, password?: string, nam
 export async function handleServerResetPassword(email: string) {
   try {
     const cleanEmail = email.trim().toLowerCase();
-    const res = await restSendPasswordReset(cleanEmail);
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return { success: false, error: 'Please enter a valid email address.' };
+    }
+
+    // Try sending password reset email via REST
+    let res = await restSendPasswordReset(cleanEmail);
+
+    // If EMAIL_NOT_FOUND in Auth, check if user exists in Firestore (e.g. created by WarriorPlus or Admin)
+    if (!res.success && (res.error?.includes('EMAIL_NOT_FOUND') || res.error?.includes('NOT_FOUND'))) {
+      const emailDocs = await queryFirestoreDocs('users', 'email', 'EQUAL', cleanEmail);
+      if (emailDocs.length > 0) {
+        const userDocData = emailDocs[0].data;
+        // Ensure user exists in Firebase Auth
+        const ensureRes = await restEnsureAuthUser(cleanEmail, 'User123!@#', userDocData.name || userDocData.displayName);
+        if (ensureRes.success) {
+          // Retry sending password reset link
+          res = await restSendPasswordReset(cleanEmail);
+        }
+      }
+    }
 
     if (res.success) {
       await logSystemEvent('PASSWORD_RESET', `Requested password reset link for ${cleanEmail}`, cleanEmail);
       return { 
         success: true, 
-        message: `Password reset link has been sent to ${cleanEmail}. Please check your inbox.`
+        message: `Password reset link has been sent to ${cleanEmail}. Please check your email inbox.`
       };
     } else {
-      return { success: false, error: res.error || 'Failed to send password reset.' };
+      let friendlyError = res.error || 'Failed to send password reset email.';
+      if (friendlyError.includes('EMAIL_NOT_FOUND')) {
+        friendlyError = 'No account found with this email address. Please check your purchase email or register.';
+      }
+      return { success: false, error: friendlyError };
     }
   } catch (err: any) {
-    return { success: false, error: err.message };
+    return { success: false, error: err.message || 'Failed to send password reset email.' };
   }
 }
