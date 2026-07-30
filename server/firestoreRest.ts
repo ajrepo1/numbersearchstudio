@@ -1,4 +1,4 @@
-import firebaseConfig from '../firebase-applet-config.json';
+import firebaseConfig from './firebaseConfig';
 
 const PROJECT_ID = firebaseConfig.projectId;
 const DATABASE_ID = (firebaseConfig as any).firestoreDatabaseId || '(default)';
